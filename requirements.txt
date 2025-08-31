@@ -1,0 +1,5 @@
+Flask==3.0.2
+qrcode==7.4.2
+gunicorn==20.1.0
+itsdangerous==2.2.0
+Pillow==10.3.0

@@ -1,0 +1,59 @@
+\
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{app_name}} — Canjear</title>
+  <style>
+    body{font-family:Inter,system-ui,Arial;background:linear-gradient(180deg,#0f1724,#020617);color:#fff;margin:0;padding:28px}
+    .wrap{max-width:720px;margin:0 auto}
+    .card{background:rgba(255,255,255,0.03);padding:18px;border-radius:12px}
+    input,button,select{width:100%;padding:10px;margin-top:8px;border-radius:8px;border:0;background:rgba(255,255,255,0.04);color:#fff}
+    button{background:#ff5c7c;color:#fff;font-weight:700}
+    .note{color:#cbd5e1;font-size:14px;margin-top:6px}
+    img.qr{max-width:260px;margin-top:12px;border-radius:8px;background:#fff;padding:6px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>{{app_name}} — Canjear Invitación</h1>
+    <div class="card">
+      <form id="redeemForm" method="POST">
+        <input name="code" placeholder="Código recibido" required>
+        <div style="display:flex;gap:8px">
+          <input name="first_name" placeholder="Nombres" required style="flex:1">
+          <input name="last_name" placeholder="Apellidos" required style="flex:1">
+        </div>
+        <input name="dni" placeholder="DNI" required>
+        <label>Fecha de nacimiento</label>
+        <input name="dob" type="date" placeholder="YYYY-MM-DD" required>
+        <input name="phone" placeholder="Teléfono" required>
+        <input name="email" type="email" placeholder="Correo" required>
+        <button type="submit">Canjear y recibir QR</button>
+      </form>
+      <div class="note">Los QR solo se generan los días viernes y sábado (hora Lima). Debes ser mayor de 18 años.</div>
+      <div id="result"></div>
+    </div>
+  </div>
+
+<script>
+document.getElementById('redeemForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const body = Object.fromEntries(fd.entries());
+  const res = await fetch(window.location.pathname, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  const result = document.getElementById('result');
+  result.innerHTML = '';
+  if(res.ok){
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    result.innerHTML = '<div style="margin-top:12px">QR generado — guárdalo o revisa tu correo:</div><img class="qr" src="'+url+'">';
+  } else {
+    const txt = await res.text();
+    result.innerHTML = '<div style="margin-top:12px;color:#ffb4c0">Error: '+txt+'</div>';
+  }
+});
+</script>
+</body>
+</html>
